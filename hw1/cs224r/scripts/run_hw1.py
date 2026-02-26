@@ -12,7 +12,6 @@ from cs224r.agents.bc_agent import BCAgent
 from cs224r.policies.loaded_gaussian_policy import LoadedGaussianPolicy
 from cs224r.infrastructure.utils import MJ_ENV_KWARGS, MJ_ENV_NAMES
 
-
 def run_bc(params):
     """
     Runs behavior cloning with the specified parameters
