@@ -94,18 +94,14 @@ class MLPPolicySL(BasePolicy, nn.Module, metaclass=abc.ABCMeta):
     ##################################
 
     def get_action(self, obs: np.ndarray) -> np.ndarray:
-        """
-        :param obs: observation(s) to query the policy
-        :return:
-            action: sampled action(s) from the policy
-        """
         if len(obs.shape) > 1:
             observation = obs
         else:
-            observation = obs[None]
+            observation = obs[None]  # thêm batch dim: (ob_dim,) → (1, ob_dim)
 
-        # TODO return the action that the policy prescribes
-        raise NotImplementedError
+        observation = ptu.from_numpy(observation)  # numpy → tensor
+        action = self.mean_net(observation)        # forward pass, không cần grad
+        return ptu.to_numpy(action)                # tensor → numpy
 
     def forward(self, observation: torch.FloatTensor) -> Any:
         """
@@ -120,8 +116,8 @@ class MLPPolicySL(BasePolicy, nn.Module, metaclass=abc.ABCMeta):
         # through it. For example, you can return a torch.FloatTensor. You can also
         # return more flexible objects, such as a
         # `torch.distributions.Distribution` object. It's up to you!
-        
-        raise NotImplementedError
+        actions = self.mean_net(observation)
+        return actions
 
     def update(self, observations, actions):
         """
@@ -134,9 +130,15 @@ class MLPPolicySL(BasePolicy, nn.Module, metaclass=abc.ABCMeta):
         """
         # TODO: update the policy and return the loss. Recall that to update the policy
         # you need to backpropagate the gradient and step the optimizer.
-        loss = TODO
+        obs = ptu.from_numpy(observations)
+        actions = ptu.from_numpy(actions)  
 
+        action_predict = self.forward(obs)
+        loss = torch.norm((action_predict - actions))**2
+
+        self.optimizer.zero_grad()
+        loss.backward()
+        self.optimizer.step()
         return {
             'Training Loss': ptu.to_numpy(loss),
         }
-

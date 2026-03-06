@@ -47,7 +47,6 @@ def run_bc(params):
     loaded_expert_policy = LoadedGaussianPolicy(
         params['expert_policy_file'])
     print('Done restoring expert policy...')
-
     ###################
     ### RUN TRAINING
     ###################

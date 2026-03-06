@@ -54,15 +54,16 @@ def build_mlp(
         output_activation = _str_to_activation[output_activation]
     # TODO: return a MLP. This should be an instance of nn.Module
     # Note: nn.Sequential is an instance of nn.Module.
-    layers = nn.ModuleList()
+
+    layers = nn.Sequential()
     for i in range(n_layers):
-        in_dim = input if i == 0 else size
+        in_dim = input_size if i == 0 else size
         layers.append(nn.Linear(in_dim,size))
-        if i != 0:
-            layers.append(activation)
-    output_layer = nn.Linear(size,output_size)
-    layers.append(output_layer)
-    layers.append(output_activation)
+        layers.append(activation)
+    layers.append(nn.Linear(size,output_size))
+    if output_activation is not None:
+        layers.append(output_activation)
+    print("Layers: ",layers)
     return layers
 
 def init_gpu(use_gpu=True, gpu_id=0):

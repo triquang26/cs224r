@@ -144,7 +144,10 @@ class BCTrainer:
                 self.log_metrics = True
             else:
                 self.log_metrics = False
-
+            # print(type(initial_expertdata))
+            # print(initial_expertdata)
+ 
+            print("Collect policy :",collect_policy)
             # Collect trajectories, to be used for training
             training_returns = self.collect_training_trajectories(
                 itr,
@@ -204,10 +207,14 @@ class BCTrainer:
         # HINT2: Loading from expert transitions can be done using pickle.load()
         # HINT3: To collect data, you might want to use pre-existing sample_trajectories code from utils
         # HINT4: You want each of these collected rollouts to be of length self.params['ep_len']
-
+        with open(load_initial_expertdata, 'rb') as file:
+            expert_data = pickle.load(file)
         print("\nCollecting data to be used for training...")
-        paths, envsteps_this_batch = TODO
-
+        paths = expert_data
+        envsteps_this_batch = sum(len(path['observation']) for path in paths)
+        if itr == 0:
+            paths = paths
+            envsteps_this_batch = envsteps_this_batch
         # collect more rollouts with the same policy, to be saved as videos in tensorboard
         # note: here, we collect MAX_NVIDEO rollouts, each of length MAX_VIDEO_LEN
         train_video_paths = None
@@ -230,13 +237,12 @@ class BCTrainer:
             # TODO sample some data from the data buffer
             # HINT1: use the agent's sample function
             # HINT2: how much data = self.params['train_batch_size']
-            ob_batch, ac_batch, re_batch, next_ob_batch, terminal_batch = TODO
-
+            ob_batch, ac_batch, re_batch, next_ob_batch, terminal_batch = self.agent.sample(self.params['train_batch_size'])
+            training_logs = self.agent.train(ob_batch, ac_batch)
             # TODO use the sampled data to train an agent
             # HINT: use the agent's train function
             # HINT: keep the agent's training log for debugging
-            train_log = TODO
-            all_logs.append(train_log)
+            all_logs.append(training_logs)
         return all_logs
 
     def do_relabel_with_expert(self, expert_policy, paths):
@@ -275,7 +281,7 @@ class BCTrainer:
         eval_paths, eval_envsteps_this_batch = utils.sample_trajectories(
             self.env, eval_policy, self.params['eval_batch_size'],
             self.params['ep_len'])
-
+        print("Eval_paths: ",eval_paths)
 
         eval_video_paths = None
         # Save evaluation rollouts as videos in tensorboard event file
