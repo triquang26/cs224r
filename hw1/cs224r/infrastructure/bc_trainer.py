@@ -215,6 +215,13 @@ class BCTrainer:
         if itr == 0:
             paths = paths
             envsteps_this_batch = envsteps_this_batch
+        else:
+            paths, envsteps_this_batch = utils.sample_trajectories(
+                self.env, 
+                collect_policy, 
+                self.params['batch_size'], 
+                self.params['ep_len']
+            )
         # collect more rollouts with the same policy, to be saved as videos in tensorboard
         # note: here, we collect MAX_NVIDEO rollouts, each of length MAX_VIDEO_LEN
         train_video_paths = None
@@ -254,12 +261,15 @@ class BCTrainer:
         """
         expert_policy.to(ptu.device)
         print("\nRelabelling collected observations with labels from an expert policy...")
-
+        new_paths = []
         # TODO relabel collected obsevations (from our policy) with labels from an expert policy
         # HINT: query the policy (using the get_action function) with paths[i]["observation"]
         # and replace paths[i]["action"] with these expert labels
-
-        raise NotImplementedError
+        for path in paths:
+            label = expert_policy.get_action(path["observation"])
+            path["action"] = label
+            new_paths.append(path)
+        return new_paths
 
     ####################################
     ####################################
